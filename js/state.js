@@ -7,6 +7,7 @@ const blank = () => ({
   app: 'food-log', schemaVersion: 1, rev: 0,
   settings: { goals: { kcal: 2000, protein: null, carbs: null, fat: null }, usdaKey: '' },
   foods: {}, entries: [],
+  completed: {}, // date → when I marked that day as fully logged
 });
 
 let doc = null;
@@ -30,6 +31,7 @@ function mutate(fn) {
 export async function init() {
   doc = await db.load();
   if (!doc) { doc = blank(); await db.save(doc); }
+  doc.completed ??= {}; // logs from before days could be marked complete
   doc.settings.goals = withCalories(doc.settings.goals); // goals saved before calories were calculated
   notify();
 }
@@ -75,7 +77,13 @@ export function addEntry(entry) {
   drafts.delete(food.id);
 }
 export const updateEntry = (id, patch) => mutate((d) => Object.assign(d.entries.find((e) => e.id === id), patch));
-export const deleteEntry = (id) => mutate((d) => { d.entries = d.entries.filter((e) => e.id !== id); });
+export const deleteEntry = (id) => mutate((d) => {
+  const gone = d.entries.find((e) => e.id === id);
+  d.entries = d.entries.filter((e) => e.id !== id);
+  if (gone && !d.entries.some((e) => e.date === gone.date)) delete d.completed[gone.date]; // nothing left to vouch for
+});
+export const isComplete = (date) => !!doc.completed[date];
+export const setComplete = (date, on) => mutate((d) => { if (on) d.completed[date] = new Date().toISOString(); else delete d.completed[date]; });
 export const lastEntryFor = (foodId) => doc.entries.findLast((e) => e.foodId === foodId) || null;
 
 // Most recently used first; foods used often in the last 60 entries float up.

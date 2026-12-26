@@ -69,6 +69,9 @@ ok(text().includes('Spread'), 'remembered on rescan'); await tap('‹ Back'); aw
 await tap('Spread', '.item'); await tap('Delete entry'); await sleep(100);
 ok(!text().includes('Spread') && text().includes('442'), 'entry deleted');
 
+const day = (await import('../js/ui.js')).dateKey();
+await tap('Mark day complete'); ok(text().includes('Day complete') && S.isComplete(day), 'day marked');
+await tap('Undo'); ok(!S.isComplete(day), 'unmarked'); await tap('Mark day complete');
 await tap('Settings'); ok(text().includes('1 day, 2 entries'), 'export summary');
 await type(field('Protein'), '150', 'change'); ok(S.getDoc().settings.goals.protein === 150, 'goal saved');
 await type(field('Carbs'), '200', 'change'); await type(field('Fat'), '60', 'change');
@@ -80,9 +83,11 @@ const snap = JSON.parse(JSON.stringify(S.getDoc()));
 let threw = ''; try { B.parseBackup('{"schemaVersion":1,"days":[]}'); } catch (e) { threw = e.message; }
 ok(threw.includes('not a Food Log'), 'foreign backup refused');
 S.deleteEntry(S.getDoc().entries[0].id); S.deleteEntry(S.getDoc().entries[0].id);
+ok(!S.isComplete(day), 'empty day is not complete');
 const before = S.getDoc().rev;
 B.restore(B.parseBackup(JSON.stringify(snap)));
-ok(S.getDoc().entries.length === 2 && S.getDoc().rev > before, 'restore wins'); await sleep(150);
+ok(S.getDoc().entries.length === 2 && S.getDoc().rev > before, 'restore wins'); ok(S.isComplete(day), 'completion is backed up');
+const older = JSON.parse(JSON.stringify(snap)); delete older.completed; B.restore(older); ok(!S.isComplete(day), 'older backup restores'); B.restore(snap); await sleep(150);
 const db = await import('../js/db.js');
 ok((await db.load()).entries.length === 2, 'persisted');
 localStorage.removeItem('food-log-doc'); ok((await db.load()).entries.length === 2, 'IndexedDB alone is enough');

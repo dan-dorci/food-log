@@ -78,3 +78,6 @@ input, select { font: inherit; font-size: 16px; color: var(--text); background: 
 .banner.bad { background: #5a1f1f; }
 .banner + .topbar { padding-top: 8px; }
 input:disabled { opacity: 1; background: none; border-color: transparent; }
+.donebar { color: var(--accent); font-weight: 600; padding: 0 4px 0 14px; margin: 10px 0; border: 1px solid var(--accent); border-radius: 10px; }
+.donebar button { font-weight: 400; }
+.tick { color: var(--accent); font-size: 14px; font-weight: 400; }

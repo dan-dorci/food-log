@@ -18,7 +18,7 @@ const records = (cols, rows) => (rows.length ? `[\n    ${rows.map((r) => JSON.st
 const col = (x) => (x.key === 'kcal' ? 'calories_kcal' : `${x.key}_${x.unit}`);
 const COLS = NUTRIENTS.map(col);
 const SOURCES = { usda: 'USDA', 'usda-branded': 'USDA branded', off: 'Open Food Facts', mine: 'entered from label' };
-const DAILY = ['date', 'entries', ...COLS, 'not_reported_by_all_foods'];
+const DAILY = ['date', 'day_complete', 'entries', ...COLS, 'not_reported_by_all_foods'];
 const LOG = ['date', 'time', 'food_id', 'food', 'portion', 'amount', 'amount_unit', 'calories_kcal', 'protein_g', 'carbs_g', 'fat_g'];
 const FOODS = ['food_id', 'food', 'brand', 'source', 'per_amount', 'per_unit', ...COLS];
 
@@ -33,7 +33,7 @@ export function buildAIExport(doc, { from = null, today }) {
   const daily = dates.map((date) => {
     const items = entries.filter((e) => e.date === date).map((e) => ({ food: doc.foods[e.foodId], amount: e.amount }));
     const { sum, missing } = totals(items);
-    return [date, items.length, ...NUTRIENTS.map((x) => round(sum[x.key])), NUTRIENTS.filter((x) => missing[x.key]).map(col)];
+    return [date, !!doc.completed?.[date], items.length, ...NUTRIENTS.map((x) => round(sum[x.key])), NUTRIENTS.filter((x) => missing[x.key]).map(col)];
   });
   const log = entries.map((e) => {
     const f = doc.foods[e.foodId], n = nutrientsFor(f, e.amount);
@@ -45,13 +45,13 @@ export function buildAIExport(doc, { from = null, today }) {
   });
   const goals = Object.entries(doc.settings.goals).filter(([, v]) => v);
   const summary = dates.length
-    ? `Covers ${dates[0]} to ${dates[dates.length - 1]}: ${dates.length} logged days, ${entries.length} entries, ${ids.length} different foods.`
+    ? `Covers ${dates[0]} to ${dates[dates.length - 1]}: ${dates.length} logged days (${dates.filter((d) => doc.completed?.[d]).length} marked complete), ${entries.length} entries, ${ids.length} different foods.`
     : 'No entries in this period.';
   const notes = (blank) => [
     'Three tables: daily_totals, food_log, and foods (each food once, with full nutrients). Units are in the column names.',
     `Dates and times are my local time. A ${blank} time means I logged it on a later day.`,
     'A date with no row was not logged. It does not mean I ate nothing. Leave those days out of averages.',
-    `${today} may be incomplete, because the day may not be over.`,
+    'day_complete true means I explicitly marked that day as fully logged. false means I did not: it may be missing food, or I may have forgotten to mark it. Prefer complete days for averages and trends, and say so if you use the others.',
     `A ${blank} nutrient means the source did not report it, not zero. In daily_totals, not_reported_by_all_foods names nutrients that at least one food that day did not report, so the real total for those may be higher. Packaged foods often report only what is on the label.`,
     'To get any nutrient for one log entry: join food_log to foods on food_id, then nutrient x amount / per_amount.',
   ];

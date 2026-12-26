@@ -1,5 +1,5 @@
 import { html, navigate, enc, dateKey, shiftDate, dateLabel, TopBar } from '../ui.js';
-import { getDoc, entriesOn, getFood, totalsOn } from '../state.js';
+import { getDoc, entriesOn, getFood, totalsOn, isComplete, setComplete } from '../state.js';
 import { nutrientsFor } from '../foods.js';
 import { byKey, fmt } from '../nutrients.js';
 
@@ -48,6 +48,9 @@ export function Today({ date }) {
             <div class="kcal">${fmt(Math.round(n.kcal || 0))}</div>
           </button>`;
       })}
+      ${entries.length > 0 && (isComplete(date)
+        ? html`<div class="row donebar"><span class="grow">✓ Day complete</span><button onClick=${() => setComplete(date, false)}>Undo</button></div>`
+        : html`<button class="btn-quiet wide" onClick=${() => setComplete(date, true)}>Mark day complete</button>`)}
     </div>
     <div class="dock">
       <button class="btn-solid" onClick=${() => navigate(`/scan/${date}`)}>Scan barcode</button>

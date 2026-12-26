@@ -25,5 +25,6 @@ Safari → Add to Home Screen; hosted on GitHub Pages. Same architecture as lift
 - `tools/build-common-foods.py`, `tools/everyday.txt` (friendly names shown first), `tools/make-icons.cjs`.
 
 ## Data
+`completed` maps a date to when the user marked it fully logged; exported as `day_complete`.
 Entries reference foods by id and store the amount, so correcting a food corrects its history. Saved foods are never
 refetched. Data sources: USDA SR Legacy (bundled), USDA FoodData Central API, Open Food Facts (ODbL, credit in Settings).
