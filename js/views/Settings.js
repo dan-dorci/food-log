@@ -2,6 +2,7 @@ import { html, useState, useMemo, dateKey, shiftDate, TopBar } from '../ui.js';
 import { getDoc, setGoals, setUsdaKey } from '../state.js';
 import { buildAIExport } from '../aiexport.js';
 import { shareFile, backupNow, lastBackup, parseBackup, restore } from '../backup.js';
+import { macrosSet } from '../foods.js';
 import { byKey, fmt } from '../nutrients.js';
 
 const RANGES = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['all', 'Everything']];
@@ -12,19 +13,19 @@ function ShareWithAI() {
   const doc = getDoc(), today = dateKey();
   const out = useMemo(() => buildAIExport(doc, { from: range === 'all' ? null : shiftDate(today, 1 - Number(range)), today }), [doc.rev, range, today]);
   const share = async () => {
-    const r = await shareFile(out.text, `food-log-${today}.md`, 'text/markdown');
+    const r = await shareFile(out.json, `food-log-${today}.json`, 'application/json');
     setMsg(r === 'cancelled' ? '' : r === 'shared' ? 'Shared.' : 'Downloaded.');
   };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(out.text); setMsg('Copied. Paste it into your AI chat.'); } catch { setMsg("Couldn't copy. Use Share file instead."); }
+    try { await navigator.clipboard.writeText(out.text); setMsg('Copied. Paste it into your AI chat.'); } catch { setMsg("Couldn't copy. Use Share data file instead."); }
   };
   return html`
     <h2>Share with AI</h2>
     <div class="card">
-      <p class="sub">One text file with every day, every food and all nutrients, plus notes that tell the AI how to read it.</p>
+      <p class="sub">Every day, every food and all nutrients, with notes that tell the AI how to read it. Share the data file when your AI accepts files. Copy the text to paste into a chat.</p>
       <label class="field">Include<select value=${range} onChange=${(e) => { setRange(e.target.value); setMsg(''); }}>${RANGES.map(([v, l]) => html`<option value=${v} selected=${v === range}>${l}</option>`)}</select></label>
-      <p class="sub">${out.days} ${out.days === 1 ? 'day' : 'days'}, ${out.entries} entries, ${Math.max(1, Math.round(out.text.length / 1024))} KB</p>
-      <button class="btn-solid" disabled=${!out.entries} onClick=${share}>Share file</button>
+      <p class="sub">${out.days} ${out.days === 1 ? 'day' : 'days'}, ${out.entries} entries, ${Math.max(1, Math.round(out.json.length / 1024))} KB</p>
+      <button class="btn-solid" disabled=${!out.entries} onClick=${share}>Share data file</button>
       <button class="btn-quiet wide" disabled=${!out.entries} onClick=${copy}>Copy as text</button>
       ${msg && html`<p class="note">${msg}</p>`}
     </div>`;
@@ -33,6 +34,7 @@ function ShareWithAI() {
 export function Settings() {
   const { goals, usdaKey } = getDoc().settings;
   const [msg, setMsg] = useState('');
+  const auto = macrosSet(goals);
   const { at, rev } = lastBackup();
   const goal = (k) => (e) => {
     const t = e.target.value.trim().replace(',', '.');
@@ -60,7 +62,8 @@ export function Settings() {
       <h2>Daily goals</h2>
       <div class="card">
         ${['kcal', 'protein', 'carbs', 'fat'].map((k) => html`<label class="field" key=${k}>${byKey[k].label}
-          <span class="unit"><input inputmode="decimal" placeholder="none" value=${goals[k] ?? ''} onChange=${goal(k)} />${byKey[k].unit}</span></label>`)}
+          <span class="unit"><input inputmode="decimal" placeholder="none" value=${goals[k] ?? ''} disabled=${k === 'kcal' && auto} onChange=${goal(k)} />${byKey[k].unit}</span></label>`)}
+        <p class="sub">${auto ? 'Calories are calculated from your macros: 4 per gram of protein and carbs, 9 per gram of fat. Clear a macro to set them yourself.' : 'Fill in protein, carbs and fat and the calorie goal is calculated for you.'}</p>
       </div>
       <h2>Backup</h2>
       <div class="card">

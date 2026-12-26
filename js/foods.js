@@ -32,6 +32,10 @@ export function portionsFor(food) {
   return [...own, ...extra];
 }
 
+// With all three macro goals set, the calorie goal follows from them (4/4/9 kcal per gram).
+export const macrosSet = (g) => !!(g.protein && g.carbs && g.fat);
+export const withCalories = (g) => (macrosSet(g) ? { ...g, kcal: Math.round(4 * g.protein + 4 * g.carbs + 9 * g.fat) } : g);
+
 // "1.5", "1,5", "1/2", "1 1/2" → number, or null
 export function parseQty(s) {
   const t = String(s).trim().replace(',', '.');

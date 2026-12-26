@@ -77,3 +77,4 @@ input, select { font: inherit; font-size: 16px; color: var(--text); background: 
 .banner { display: flex; align-items: center; gap: 6px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; background: var(--surface-2); font-size: 15px; }
 .banner.bad { background: #5a1f1f; }
 .banner + .topbar { padding-top: 8px; }
+input:disabled { opacity: 1; background: none; border-color: transparent; }

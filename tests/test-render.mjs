@@ -71,6 +71,10 @@ ok(!text().includes('Spread') && text().includes('442'), 'entry deleted');
 
 await tap('Settings'); ok(text().includes('1 day, 2 entries'), 'export summary');
 await type(field('Protein'), '150', 'change'); ok(S.getDoc().settings.goals.protein === 150, 'goal saved');
+await type(field('Carbs'), '200', 'change'); await type(field('Fat'), '60', 'change');
+ok(S.getDoc().settings.goals.kcal === 1940 && field('Calories').value === '1940' && field('Calories').disabled, 'calories calculated');
+await type(field('Fat'), '', 'change'); ok(!field('Calories').disabled && field('Calories').value === '1940', 'editable again without all macros');
+await type(field('Fat'), '60', 'change');
 const B = await import('../js/backup.js');
 const snap = JSON.parse(JSON.stringify(S.getDoc()));
 let threw = ''; try { B.parseBackup('{"schemaVersion":1,"days":[]}'); } catch (e) { threw = e.message; }

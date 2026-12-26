@@ -29,6 +29,10 @@ await t('missing is counted, not zeroed', () => {
   const { sum, missing } = F.totals([{ food: banana, amount: 100 }, { food: f, amount: 100 }]);
   near(sum.kcal, 139); assert.equal(missing.iron, 1); assert.ok(!missing.kcal);
 });
+await t('calorie goal follows macros', () => {
+  assert.equal(F.withCalories({ kcal: 2000, protein: 150, carbs: 200, fat: 60 }).kcal, 1940);
+  assert.equal(F.withCalories({ kcal: 2000, protein: 150, carbs: null, fat: 60 }).kcal, 2000);
+});
 await t('barcodes', () => {
   assert.equal(F.normalizeBarcode('049000028911'), '0049000028911');
   assert.equal(F.normalizeBarcode('3017620422003'), '3017620422003');
@@ -84,7 +88,7 @@ await t('AI export is complete and parseable', () => {
     { id: 'c', date: '2026-01-03', time: '08:00', foodId: odd.id, qty: 1, portion: 'serving, big', amount: 40 },
     { id: 'a', date: '2026-01-01', time: '09:05', foodId: banana.id, qty: 1, portion: 'large', amount: 136 },
     { id: 'b', date: '2026-01-01', time: '', foodId: odd.id, qty: 2, portion: 'serving', amount: 80 }] };
-  const { text, days, entries } = buildAIExport(doc, { today: '2026-01-03' });
+  const { text, json, days, entries } = buildAIExport(doc, { today: '2026-01-03' });
   assert.equal(days, 2); assert.equal(entries, 3);
   const tables = [...text.matchAll(/```csv\n([\s\S]*?)\n```/g)].map((m) => m[1].split('\n').map((l) => [...`${l},`.matchAll(/("(?:[^"]|"")*"|[^,]*),/g)].map((x) => x[1])));
   assert.equal(tables.length, 3);
@@ -95,6 +99,15 @@ await t('AI export is complete and parseable', () => {
   assert.match(at(daily, 1, 'not_reported_by_all_foods'), /zinc/);
   assert.equal(at(daily, 2, 'zinc_mg'), ''); assert.equal(at(log, 1, 'food'), 'Banana');
   for (const k of KEYS) assert.ok(daily[0].some((c) => c.startsWith(k === 'kcal' ? 'calories' : `${k}_`)), k);
+  const j = JSON.parse(json);
+  assert.deepEqual([j.daily_totals.length, j.food_log.length, j.foods.length], [2, 3, 2]);
+  assert.equal(j.daily_goals.calories_kcal, 2000); assert.equal(j.daily_totals[1].zinc_mg, null);
+  assert.ok(j.daily_totals[0].not_reported_by_all_foods.includes('zinc_mg'));
+  assert.ok(j.food_log.some((e) => e.time === null)); assert.equal(j.foods[1].food, 'Oats, "old" style');
+  // the documented join reproduces the daily total
+  const food = Object.fromEntries(j.foods.map((f) => [f.food_id, f]));
+  near(j.food_log.filter((e) => e.date === '2026-01-01').reduce((s, e) => s + (food[e.food_id].potassium_mg * e.amount) / food[e.food_id].per_amount, 0), j.daily_totals[0].potassium_mg, 0.5);
+  JSON.parse(buildAIExport({ ...doc, entries: [] }, { today: '2026-01-03' }).json);
   assert.equal(buildAIExport(doc, { from: '2026-01-02', today: '2026-01-03' }).entries, 1);
 });
 

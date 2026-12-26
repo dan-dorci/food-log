@@ -1,7 +1,7 @@
 // In-memory store over the one JSON document. Every change: mutate → rev++ →
 // save → notify.
 import * as db from './db.js';
-import { totals, indexFood } from './foods.js';
+import { totals, indexFood, withCalories } from './foods.js';
 
 const blank = () => ({
   app: 'food-log', schemaVersion: 1, rev: 0,
@@ -30,16 +30,17 @@ function mutate(fn) {
 export async function init() {
   doc = await db.load();
   if (!doc) { doc = blank(); await db.save(doc); }
+  doc.settings.goals = withCalories(doc.settings.goals); // goals saved before calories were calculated
   notify();
 }
 
 // Restore. rev moves past both copies so the restored data always wins on load.
 export function replaceDoc(next) {
   const rev = Math.max(doc?.rev || 0, next.rev || 0);
-  mutate(() => { doc = { ...blank(), ...next, settings: { ...blank().settings, ...next.settings }, rev }; });
+  mutate(() => { doc = { ...blank(), ...next, settings: { ...blank().settings, ...next.settings }, rev }; doc.settings.goals = withCalories(doc.settings.goals); });
 }
 
-export const setGoals = (goals) => mutate((d) => { d.settings.goals = { ...d.settings.goals, ...goals }; });
+export const setGoals = (goals) => mutate((d) => { d.settings.goals = withCalories({ ...d.settings.goals, ...goals }); });
 export const setUsdaKey = (k) => mutate((d) => { d.settings.usdaKey = k.trim(); });
 
 // ---------- foods ----------

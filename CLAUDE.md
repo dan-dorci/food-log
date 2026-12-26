@@ -19,7 +19,7 @@ Safari → Add to Home Screen; hosted on GitHub Pages. Same architecture as lift
   column order of `data/common-foods.json`: rebuild that file after any change.
 - `js/foods.js` — pure logic: amounts, totals, search ranking, barcode normalising, "numbers look wrong" check.
 - `js/lookup.js` — Open Food Facts, then USDA branded. `js/scanner.js` — camera + ZXing WebAssembly.
-- `js/aiexport.js` — the self-describing Markdown + CSV export. `js/backup.js` — share sheet, backup, restore.
+- `js/aiexport.js` — the self-describing AI export: JSON file to share, Markdown + CSV text to paste. `js/backup.js` — share sheet, backup, restore.
 - `js/state.js` / `js/db.js` — one JSON document; IndexedDB plus a localStorage copy while small; higher `rev` wins.
 - `js/views/` — screens; `js/app.js` — router.
 - `tools/build-common-foods.py`, `tools/everyday.txt` (friendly names shown first), `tools/make-icons.cjs`.
