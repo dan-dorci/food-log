@@ -44,8 +44,6 @@ export function Amount({ foodId, entryId, date }) {
       ${!food.corrected && food.source !== 'mine' && looksWrong(food) && html`<p class="note warn">These numbers don't add up. Check them against the package, and tap “Fix the numbers” if they're off.</p>`}
       <div class="card">
         <label class="field">How many<input class="qty" inputmode="decimal" value=${qty} onFocus=${(e) => e.target.select()} onInput=${(e) => setQty(e.target.value)} /></label>
-        <div class="chips">${(['g', 'ml'].includes(label) ? [50, 100, 150, 200] : [0.5, 1, 1.5, 2]).map((v) => html`
-          <button class=${q === v ? 'chip on' : 'chip'} onClick=${() => setQty(String(v))}>${v === 0.5 ? '½' : v === 1.5 ? '1½' : v}</button>`)}</div>
         <label class="field">Of what<select value=${label} onChange=${(e) => pick(e.target.value)}>
           ${portions.map(([l, s]) => html`<option value=${l} selected=${l === label}>${l}${food.per.unit === 'serving' || s === 1 || /\d\s*(g|ml)\b/i.test(l) ? '' : ` (${fmt(s)} ${food.per.unit})`}</option>`)}</select></label>
       </div>

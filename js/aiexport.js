@@ -49,7 +49,7 @@ export function buildAIExport(doc, { from = null, today }) {
     : 'No entries in this period.';
   const notes = (blank) => [
     'Three tables: daily_totals, food_log, and foods (each food once, with full nutrients). Units are in the column names.',
-    `Dates and times are my local time. A ${blank} time means I logged it on a later day.`,
+    `Dates and times are my local time. time is when I logged the food, which may be later than when I ate it. A ${blank} time means I added it to a past day.`,
     'A date with no row was not logged. It does not mean I ate nothing. Leave those days out of averages.',
     'day_complete true means I explicitly marked that day as fully logged. false means I did not: it may be missing food, or I may have forgotten to mark it. Prefer complete days for averages and trends, and say so if you use the others.',
     `A ${blank} nutrient means the source did not report it, not zero. In daily_totals, not_reported_by_all_foods names nutrients that at least one food that day did not report, so the real total for those may be higher. Packaged foods often report only what is on the label.`,
