@@ -1,4 +1,4 @@
-import { html, navigate, enc, dateKey, shiftDate, dateLabel, TopBar } from '../ui.js';
+import { html, navigate, enc, dateKey, shiftDate, dateLabel, timeLabel, TopBar } from '../ui.js';
 import { getDoc, entriesOn, getFood, totalsOn, isComplete, setComplete } from '../state.js';
 import { nutrientsFor } from '../foods.js';
 import { byKey, fmt } from '../nutrients.js';
@@ -44,7 +44,7 @@ export function Today({ date }) {
         return html`
           <button key=${e.id} class="card item" onClick=${() => navigate(`/entry/${enc(e.id)}`)}>
             <div class="grow"><div class="name">${f.name}</div>
-              <div class="sub">${fmt(e.qty)} × ${e.portion}${f.brand ? ` · ${f.brand}` : ''}</div></div>
+              <div class="sub">${e.time ? `${timeLabel(e.time)} · ` : ''}${fmt(e.qty)} × ${e.portion}${f.brand ? ` · ${f.brand}` : ''}</div></div>
             <div class="kcal">${fmt(Math.round(n.kcal || 0))}</div>
           </button>`;
       })}

@@ -1,7 +1,7 @@
 // In-memory store over the one JSON document. Every change: mutate → rev++ →
 // save → notify.
 import * as db from './db.js';
-import { totals, indexFood, withCalories } from './foods.js';
+import { totals, indexFood, withCalories, byTime } from './foods.js';
 
 const blank = () => ({
   app: 'food-log', schemaVersion: 1, rev: 0,
@@ -66,7 +66,7 @@ export function saveFood(food) {
 
 // ---------- entries ----------
 export const getEntry = (id) => doc.entries.find((e) => e.id === id) || null;
-export const entriesOn = (date) => doc.entries.filter((e) => e.date === date);
+export const entriesOn = (date) => doc.entries.filter((e) => e.date === date).sort(byTime);
 export const itemsOn = (date) => entriesOn(date).map((e) => ({ food: doc.foods[e.foodId], amount: e.amount }));
 export const totalsOn = (date) => totals(itemsOn(date));
 export const loggedDates = () => [...new Set(doc.entries.map((e) => e.date))].sort().reverse();

@@ -3,7 +3,7 @@
 //   text — for pasting into a chat: the same tables as CSV, which is much shorter
 // Foods are listed once with full nutrients and referenced from the log by food_id.
 import { NUTRIENTS, byKey } from './nutrients.js';
-import { nutrientsFor, totals } from './foods.js';
+import { nutrientsFor, totals, byTime } from './foods.js';
 
 const round = (v) => (v == null ? null : Number(v.toPrecision(4)));
 const cell = (v) => {
@@ -25,7 +25,7 @@ const FOODS = ['food_id', 'food', 'brand', 'source', 'per_amount', 'per_unit', .
 // from: first date to include ("YYYY-MM-DD") or null for everything.
 export function buildAIExport(doc, { from = null, today }) {
   const entries = doc.entries.filter((e) => !from || e.date >= from)
-    .map((e, i) => [e, i]).sort(([a, i], [b, j]) => a.date.localeCompare(b.date) || i - j).map(([e]) => e);
+    .map((e, i) => [e, i]).sort(([a, i], [b, j]) => a.date.localeCompare(b.date) || byTime(a, b) || i - j).map(([e]) => e);
   const dates = [...new Set(entries.map((e) => e.date))];
   const ids = [...new Set(entries.map((e) => e.foodId))];
   const short = new Map(ids.map((id, i) => [id, `F${i + 1}`]));
@@ -49,7 +49,7 @@ export function buildAIExport(doc, { from = null, today }) {
     : 'No entries in this period.';
   const notes = (blank) => [
     'Three tables: daily_totals, food_log, and foods (each food once, with full nutrients). Units are in the column names.',
-    `Dates and times are my local time. time is when I logged the food, which may be later than when I ate it. A ${blank} time means I added it to a past day.`,
+    `Dates and times are my local time. time is when I ate, as best I recorded it: it starts as the moment I logged the food and I can correct it, so treat it as approximate. A ${blank} time is unknown.`,
     'A date with no row was not logged. It does not mean I ate nothing. Leave those days out of averages.',
     'day_complete true means I explicitly marked that day as fully logged. false means I did not: it may be missing food, or I may have forgotten to mark it. Prefer complete days for averages and trends, and say so if you use the others.',
     `A ${blank} nutrient means the source did not report it, not zero. In daily_totals, not_reported_by_all_foods names nutrients that at least one food that day did not report, so the real total for those may be higher. Packaged foods often report only what is on the label.`,

@@ -17,6 +17,9 @@ export function Amount({ foodId, entryId, date }) {
   const known = last && portions.some(([l]) => l === last.portion);
   const [portion, setPortion] = useState(known ? last.portion : portions[0]?.[0]);
   const [qty, setQty] = useState(known ? String(last.qty) : ['g', 'ml'].includes(portions[0]?.[0]) ? '100' : '1');
+  // Today's new entries follow the clock until a time is picked; past days start blank.
+  const [time, setTime] = useState(entry ? entry.time || '' : null);
+  const now = !entry && date === dateKey() ? timeKey() : '';
   if (gone) return null;
 
   // The label can change underneath when the food's numbers are corrected.
@@ -25,9 +28,9 @@ export function Amount({ foodId, entryId, date }) {
   const amount = q ? q * size : 0;
   const n = nutrientsFor(food, amount);
   const save = () => {
-    const fields = { qty: q, portion: label, amount };
+    const fields = { qty: q, portion: label, amount, time: time ?? now };
     if (entry) { state.updateEntry(entry.id, fields); goBack('/'); return; }
-    state.addEntry({ date, time: date === dateKey() ? timeKey() : '', foodId: food.id, ...fields });
+    state.addEntry({ date, foodId: food.id, ...fields });
     navigate(date === dateKey() ? '/' : `/today/${date}`);
   };
   const pick = (l) => {
@@ -46,6 +49,7 @@ export function Amount({ foodId, entryId, date }) {
         <label class="field">How many<input class="qty" inputmode="decimal" value=${qty} onFocus=${(e) => e.target.select()} onInput=${(e) => setQty(e.target.value)} /></label>
         <label class="field">Of what<select value=${label} onChange=${(e) => pick(e.target.value)}>
           ${portions.map(([l, s]) => html`<option value=${l} selected=${l === label}>${l}${food.per.unit === 'serving' || s === 1 || /\d\s*(g|ml)\b/i.test(l) ? '' : ` (${fmt(s)} ${food.per.unit})`}</option>`)}</select></label>
+        <label class="field">Time eaten${entry || now ? '' : ' (optional)'}<input type="time" value=${time ?? now} onInput=${(e) => setTime(e.target.value.slice(0, 5))} /></label>
       </div>
       <div class="card">
         <div class="bigkcal"><b>${fmt(Math.round(n.kcal || 0))}</b> <span>calories</span></div>

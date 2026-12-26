@@ -42,6 +42,13 @@ await tap('‹ Back'); await sleep(100);
 
 await tap('Banana', '.item'); await type(field('How many'), '2'); await tap('Save'); await sleep(100);
 ok(text().includes('242'), 'edit entry');
+ok(/^\d\d:\d\d$/.test(S.getDoc().entries[0].time), 'time filled in');
+await tap('Banana', '.item'); await type(field('Time eaten'), '07:05'); await tap('Save'); await sleep(100);
+ok(S.getDoc().entries[0].time === '07:05' && text().includes('7:05'), 'time changed and shown');
+location.hash = `/food/${encodeURIComponent(S.getDoc().entries[0].foodId)}/2020-01-01`; await sleep();
+ok(field('Time eaten').value === '', 'past day starts without a time'); await type(field('Time eaten'), '19:30'); await tap('Add');
+ok(S.entriesOn('2020-01-01')[0]?.time === '19:30', 'past day time saved');
+S.deleteEntry(S.entriesOn('2020-01-01')[0].id); location.hash = '/'; await sleep(100);
 
 product = { product_name: 'Test Bar', brands: 'Acme', serving_size: '40 g', serving_quantity: 40, serving_quantity_unit: 'g', nutriments: { 'energy-kcal_100g': 400, proteins_100g: 20, carbohydrates_100g: 50, fat_100g: 13 } };
 await tap('Scan barcode');

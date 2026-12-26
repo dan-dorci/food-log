@@ -7,6 +7,9 @@
 // A key absent from `n` means "not reported" — never treat it as zero.
 import { KEYS } from './nutrients.js';
 
+// By time of day; entries without a time come last, in the order they were added.
+export const byTime = (a, b) => (a.time || '99:99').localeCompare(b.time || '99:99');
+
 export function nutrientsFor(food, amount) {
   const out = {};
   for (const k of KEYS) if (food.n[k] != null) out[k] = (food.n[k] * amount) / food.per.qty;

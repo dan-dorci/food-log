@@ -27,6 +27,10 @@ export const enc = encodeURIComponent;
 const p2 = (n) => String(n).padStart(2, '0');
 export const dateKey = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 export const timeKey = (d = new Date()) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+export function timeLabel(t) { // "13:05" → "1:05 PM", in the phone's own style
+  const [h, m] = t.split(':').map(Number);
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
 export function shiftDate(key, days) {
   const [y, m, d] = key.split('-').map(Number);
   return dateKey(new Date(y, m - 1, d + days));

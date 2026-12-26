@@ -94,3 +94,4 @@ input:disabled { opacity: 1; background: none; border-color: transparent; }
 .nbar > div { height: 100%; border-radius: inherit; background: var(--dim); }
 .met .nbar > div { background: var(--accent); } .over .nbar > div { background: var(--bad); }
 .max { display: block; color: var(--bad); }
+input[type=time] { -webkit-appearance: none; appearance: none; text-align: center; }
