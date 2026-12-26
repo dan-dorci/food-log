@@ -84,7 +84,6 @@ input:disabled { opacity: 1; background: none; border-color: transparent; }
 .legend { display: flex; justify-content: center; gap: 18px; font-size: 14px; margin: 10px 0; color: var(--dim); }
 .legend .good { color: var(--accent); } .legend .limit { color: var(--bad); }
 .nrow { display: grid; grid-template-columns: minmax(0, 1fr) auto 74px 44px; gap: 0 6px; align-items: baseline; padding: 8px 0; font-size: 15px; font-variant-numeric: tabular-nums; }
-.nrow + .nrow, .ntable h3 + .nrow { border-top: 1px solid var(--border); }
 .nv, .nd, .np { text-align: right; white-space: nowrap; }
 .nd { font-size: 13px; color: var(--dim); } .np { font-size: 14px; color: var(--dim); }
 .l0 .nl { font-size: 17px; font-weight: 600; } .l0 .nv { font-weight: 600; }
