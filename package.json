@@ -1,0 +1,1 @@
+{"name":"food-log","private":true,"type":"module","scripts":{"test":"node tests/test-core.mjs && node tests/test-render.mjs"},"devDependencies":{"fake-indexeddb":"^6.2.9","jsdom":"^25.0.1"}}

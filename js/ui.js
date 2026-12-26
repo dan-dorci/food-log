@@ -1,0 +1,48 @@
+// Vendored preact+htm plus small navigation/date helpers shared by the views.
+export { html, render, useState, useEffect, useMemo, useRef } from '../vendor/standalone.mjs';
+import { html } from '../vendor/standalone.mjs';
+
+// ---------- navigation (hash router) ----------
+let depth = 0;
+let popping = false;
+let replacing = false;
+window.addEventListener('hashchange', () => {
+  if (popping) { popping = false; depth = Math.max(0, depth - 1); }
+  else if (replacing) replacing = false;
+  else depth++;
+});
+
+export const navigate = (path) => { location.hash = path; };
+export function replaceNav(path) { replacing = true; location.replace(`#${path}`); }
+export function goBack(fallback = '/') {
+  if (depth > 0) { popping = true; window.history.back(); } else navigate(fallback);
+}
+export const parseRoute = () => {
+  const [name = 'today', ...args] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  return { name, args };
+};
+export const enc = encodeURIComponent;
+
+// ---------- dates: always the phone's local calendar day, "YYYY-MM-DD" ----------
+const p2 = (n) => String(n).padStart(2, '0');
+export const dateKey = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+export const timeKey = (d = new Date()) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+export function shiftDate(key, days) {
+  const [y, m, d] = key.split('-').map(Number);
+  return dateKey(new Date(y, m - 1, d + days));
+}
+export function dateLabel(key) {
+  if (key === dateKey()) return 'Today';
+  if (key === shiftDate(dateKey(), -1)) return 'Yesterday';
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+export function TopBar({ title, back, right }) {
+  return html`
+    <div class="topbar">
+      <div class="side">${back != null && html`<button onClick=${() => goBack(back)}>‹ Back</button>`}</div>
+      <h1>${title}</h1>
+      <div class="side right">${right}</div>
+    </div>`;
+}
