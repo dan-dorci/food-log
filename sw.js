@@ -1,6 +1,6 @@
 // Precache everything, serve cache-first. Bump CACHE on every change: that is
 // how installed phones get updates (live on the launch after next open).
-const CACHE = 'food-log-v4';
+const CACHE = 'food-log-v5';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './vendor/standalone.mjs', './vendor/zxing/share.js', './vendor/zxing/reader/index.js', './vendor/zxing/reader/zxing_reader.wasm',

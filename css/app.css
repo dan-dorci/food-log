@@ -96,4 +96,4 @@ input:disabled { opacity: 1; background: none; border-color: transparent; }
 .over .np, .over .nv { color: var(--bad); font-weight: 600; }
 .nbar { grid-column: 1 / -1; height: 4px; margin-top: 6px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
 .nbar > div { height: 100%; border-radius: inherit; background: var(--dim); }
-.is-aim .nbar > div { background: var(--accent); } .is-limit .nbar > div { background: var(--bad); }
+.met .nbar > div { background: var(--accent); } .over .nbar > div { background: var(--bad); }
