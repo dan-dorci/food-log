@@ -67,7 +67,23 @@ export const SECTIONS = [
 // 'limit' = try not to go over, 'aim' = try to reach, null = neither.
 const LIMIT = new Set(['sat_fat', 'trans_fat', 'cholesterol', 'added_sugar', 'sodium', 'caffeine', 'alcohol']);
 const AIM = new Set(['protein', 'fiber', ...NUTRIENTS.filter((x) => ['mineral', 'vitamin'].includes(x.group) && x.key !== 'sodium').map((x) => x.key)]);
-export const daily = (k, goals = {}) => ({ kind: LIMIT.has(k) ? 'limit' : AIM.has(k) ? 'aim' : null, amount: goals[k] || byKey[k].dv });
+// Upper limits (US National Academies UL, adults 19+; calcium drops to 2,000 after 50).
+// Left out on purpose: magnesium, B3, folate, vitamin A and vitamin E. Their limits count
+// only supplement or added forms, which food data can't tell apart from the natural kind.
+export const UPPER = {
+  calcium: 2500, iron: 45, phosphorus: 4000, zinc: 40, copper: 10, manganese: 11, selenium: 400,
+  vitamin_c: 2000, vitamin_d: 100, vitamin_b6: 100, choline: 3500,
+};
+export const daily = (k, goals = {}) => ({
+  kind: LIMIT.has(k) ? 'limit' : AIM.has(k) ? 'aim' : null, amount: goals[k] || byKey[k].dv, upper: UPPER[k] ?? null,
+});
+// 'over' (bad: past a limit), 'met' (good: target reached) or '' (gray)
+export function standing(k, v, goals) {
+  const { kind, amount, upper } = daily(k, goals);
+  if (v == null) return '';
+  if ((kind === 'limit' && amount && v > amount) || (upper && v > upper)) return 'over';
+  return kind === 'aim' && amount && v >= amount ? 'met' : '';
+}
 
 // "1,234", "12.3", "0.45" — enough digits to be useful, no more.
 export function fmt(v) {

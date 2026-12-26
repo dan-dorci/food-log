@@ -36,6 +36,7 @@ await type(field('Of what'), $$('option').find((o) => o.value.startsWith('large'
 await tap('Add');
 ok(text().includes('121') && text().includes('Banana'), 'banana logged at 121');
 await tap('Vitamins'); ok(text().includes('Potassium487 mg≥ 4,700 mg10%'), 'micros for the day');
+ok(text().includes('≥ 18 mg≤ 45 mg'), 'upper limit shown');
 ok($$('.nrow.is-limit').some((r) => r.textContent.startsWith('Saturated fat')), 'limits marked');
 await tap('‹ Back'); await sleep(100);
 

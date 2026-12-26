@@ -97,3 +97,4 @@ input:disabled { opacity: 1; background: none; border-color: transparent; }
 .nbar { grid-column: 1 / -1; height: 4px; margin-top: 6px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
 .nbar > div { height: 100%; border-radius: inherit; background: var(--dim); }
 .met .nbar > div { background: var(--accent); } .over .nbar > div { background: var(--bad); }
+.max { display: block; color: var(--bad); }

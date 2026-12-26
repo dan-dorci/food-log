@@ -6,7 +6,7 @@ globalThis.fetch = async (u) => new Response(readFileSync(new URL(u, root)));
 const F = await import('../js/foods.js');
 const L = await import('../js/lookup.js');
 const { buildAIExport } = await import('../js/aiexport.js');
-const { KEYS, SECTIONS, daily } = await import('../js/nutrients.js');
+const { KEYS, SECTIONS, daily, standing } = await import('../js/nutrients.js');
 let pass = 0, fail = 0;
 const t = async (name, fn) => { try { await fn(); pass++; } catch (e) { fail++; console.error('FAIL:', name, '\n ', e.message); } };
 const near = (a, b, e = 0.01) => assert.ok(Math.abs(a - b) <= e, `${a} !~ ${b}`);
@@ -33,6 +33,11 @@ await t('nutrient table covers everything once', () => {
   assert.deepEqual(SECTIONS.flatMap((s) => s.rows.map(([k]) => k)).sort(), KEYS.filter((k) => k !== 'kcal').sort());
   assert.deepEqual(['fiber', 'sodium', 'iron', 'sat_fat', 'fat'].map((k) => daily(k).kind), ['aim', 'limit', 'aim', 'limit', null]);
   assert.equal(daily('protein', { protein: 150 }).amount, 150); assert.equal(daily('protein').amount, 50);
+});
+await t('bars: gray, then green at the target, red past a limit', () => {
+  assert.deepEqual([17, 18, 45, 46].map((v) => standing('iron', v)), ['', 'met', 'met', 'over']);
+  assert.deepEqual([2300, 2301].map((v) => standing('sodium', v)), ['', 'over']);
+  assert.equal(standing('vitamin_a', 9000), 'met'); assert.equal(standing('fat', 500), ''); assert.equal(standing('iron', undefined), '');
 });
 await t('calorie goal follows macros', () => {
   assert.equal(F.withCalories({ kcal: 2000, protein: 150, carbs: 200, fat: 60 }).kcal, 1940);
