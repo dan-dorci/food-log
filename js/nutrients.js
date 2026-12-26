@@ -1,6 +1,7 @@
 // Every nutrient the app tracks, in the fixed order used by
 // data/common-foods.json (rebuild it if you reorder or add).
-//   usda = USDA nutrient number · off = Open Food Facts name · dv = FDA daily value
+//   usda = USDA nutrient number · off = Open Food Facts name
+//   dv = FDA daily value for adults (caffeine: the FDA's suggested upper limit)
 // A nutrient missing from a food means "not reported", never zero.
 
 const n = (key, label, unit, group, usda, off, dv) => ({ key, label, unit, group, usda, off, dv });
@@ -14,8 +15,8 @@ export const NUTRIENTS = [
   n('sugar', 'Sugars', 'g', 'detail', '269', 'sugars', null),
   n('added_sugar', 'Added sugars', 'g', 'detail', '539', 'added-sugars', 50),
   n('sat_fat', 'Saturated fat', 'g', 'detail', '606', 'saturated-fat', 20),
-  n('mono_fat', 'Monounsaturated fat', 'g', 'detail', '645', 'monounsaturated-fat', null),
-  n('poly_fat', 'Polyunsaturated fat', 'g', 'detail', '646', 'polyunsaturated-fat', null),
+  n('mono_fat', 'Monounsaturated', 'g', 'detail', '645', 'monounsaturated-fat', null),
+  n('poly_fat', 'Polyunsaturated', 'g', 'detail', '646', 'polyunsaturated-fat', null),
   n('trans_fat', 'Trans fat', 'g', 'detail', '605', 'trans-fat', null),
   n('cholesterol', 'Cholesterol', 'mg', 'detail', '601', 'cholesterol', 300),
   n('sodium', 'Sodium', 'mg', 'mineral', '307', 'sodium', 2300),
@@ -36,12 +37,12 @@ export const NUTRIENTS = [
   n('vitamin_b1', 'B1 (thiamin)', 'mg', 'vitamin', '404', 'vitamin-b1', 1.2),
   n('vitamin_b2', 'B2 (riboflavin)', 'mg', 'vitamin', '405', 'vitamin-b2', 1.3),
   n('vitamin_b3', 'B3 (niacin)', 'mg', 'vitamin', '406', 'vitamin-pp', 16),
-  n('vitamin_b5', 'B5 (pantothenic acid)', 'mg', 'vitamin', '410', 'pantothenic-acid', 5),
+  n('vitamin_b5', 'B5 (pantothenic)', 'mg', 'vitamin', '410', 'pantothenic-acid', 5),
   n('vitamin_b6', 'B6', 'mg', 'vitamin', '415', 'vitamin-b6', 1.7),
   n('folate', 'Folate', 'mcg', 'vitamin', '435', 'vitamin-b9', 400),
   n('vitamin_b12', 'B12', 'mcg', 'vitamin', '418', 'vitamin-b12', 2.4),
   n('choline', 'Choline', 'mg', 'vitamin', '421', 'choline', 550),
-  n('caffeine', 'Caffeine', 'mg', 'other', '262', 'caffeine', null),
+  n('caffeine', 'Caffeine', 'mg', 'other', '262', 'caffeine', 400),
   n('alcohol', 'Alcohol', 'g', 'other', '221', null, null),
 ];
 
@@ -51,6 +52,22 @@ export const GROUPS = [
   ['main', 'Calories and macros'], ['detail', 'Carb and fat detail'],
   ['mineral', 'Minerals'], ['vitamin', 'Vitamins'], ['other', 'Other'],
 ];
+
+// How the nutrient table is laid out: [key, indent level]. Level 0 is the section's
+// own total and takes the place of its heading.
+export const SECTIONS = [
+  { title: 'Fat', rows: [['fat', 0], ['sat_fat', 1], ['trans_fat', 1], ['mono_fat', 1], ['poly_fat', 1], ['cholesterol', 1]] },
+  { title: 'Carbs', rows: [['carbs', 0], ['fiber', 1], ['sugar', 1], ['added_sugar', 2]] },
+  { title: 'Protein', rows: [['protein', 0]] },
+  { title: 'Minerals', rows: NUTRIENTS.filter((x) => x.group === 'mineral').map((x) => [x.key, 1]) },
+  { title: 'Vitamins', rows: NUTRIENTS.filter((x) => x.group === 'vitamin').map((x) => [x.key, 1]) },
+  { title: 'Other', rows: [['caffeine', 1], ['alcohol', 1]] },
+];
+
+// 'limit' = try not to go over, 'aim' = try to reach, null = neither.
+const LIMIT = new Set(['sat_fat', 'trans_fat', 'cholesterol', 'added_sugar', 'sodium', 'caffeine', 'alcohol']);
+const AIM = new Set(['protein', 'fiber', ...NUTRIENTS.filter((x) => ['mineral', 'vitamin'].includes(x.group) && x.key !== 'sodium').map((x) => x.key)]);
+export const daily = (k, goals = {}) => ({ kind: LIMIT.has(k) ? 'limit' : AIM.has(k) ? 'aim' : null, amount: goals[k] || byKey[k].dv });
 
 // "1,234", "12.3", "0.45" — enough digits to be useful, no more.
 export function fmt(v) {

@@ -1,6 +1,6 @@
 // Precache everything, serve cache-first. Bump CACHE on every change: that is
 // how installed phones get updates (live on the launch after next open).
-const CACHE = 'food-log-v3';
+const CACHE = 'food-log-v4';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './vendor/standalone.mjs', './vendor/zxing/share.js', './vendor/zxing/reader/index.js', './vendor/zxing/reader/zxing_reader.wasm',
@@ -8,7 +8,7 @@ const ASSETS = [
   './js/app.js', './js/ui.js', './js/db.js', './js/state.js', './js/nutrients.js', './js/foods.js',
   './js/lookup.js', './js/scanner.js', './js/aiexport.js', './js/backup.js',
   './js/views/Today.js', './js/views/AddFood.js', './js/views/Scan.js', './js/views/Amount.js',
-  './js/views/Label.js', './js/views/DayNutrients.js', './js/views/History.js', './js/views/Settings.js',
+  './js/views/Label.js', './js/views/DayNutrients.js', './js/views/NutrientTable.js', './js/views/History.js', './js/views/Settings.js',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png',
 ];
 

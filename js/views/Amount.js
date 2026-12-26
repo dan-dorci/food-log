@@ -1,7 +1,8 @@
 import { html, useState, useEffect, navigate, replaceNav, goBack, enc, dateKey, timeKey, dateLabel, TopBar } from '../ui.js';
 import * as state from '../state.js';
 import { nutrientsFor, portionsFor, parseQty, looksWrong } from '../foods.js';
-import { NUTRIENTS, fmt } from '../nutrients.js';
+import { fmt } from '../nutrients.js';
+import { NutrientTable } from './NutrientTable.js';
 
 const SOURCE = { usda: 'USDA', 'usda-branded': 'USDA branded foods', off: 'Open Food Facts', mine: 'your label entry' };
 
@@ -16,7 +17,6 @@ export function Amount({ foodId, entryId, date }) {
   const known = last && portions.some(([l]) => l === last.portion);
   const [portion, setPortion] = useState(known ? last.portion : portions[0]?.[0]);
   const [qty, setQty] = useState(known ? String(last.qty) : ['g', 'ml'].includes(portions[0]?.[0]) ? '100' : '1');
-  const [more, setMore] = useState(false);
   if (gone) return null;
 
   // The label can change underneath when the food's numbers are corrected.
@@ -52,14 +52,12 @@ export function Amount({ foodId, entryId, date }) {
       <div class="card">
         <div class="bigkcal"><b>${fmt(Math.round(n.kcal || 0))}</b> <span>calories</span></div>
         <div class="macros">${['protein', 'carbs', 'fat'].map((k) => html`<div class=${k}><b>${n[k] == null ? '–' : `${fmt(n[k])} g`}</b><span>${k}</span></div>`)}</div>
-        <button class="link" onClick=${() => setMore(!more)}>${more ? 'Hide details' : 'All nutrients'}</button>
-        ${more && NUTRIENTS.slice(4).filter((x) => n[x.key] != null).map((x) => html`<div class="line"><span class="grow">${x.label}</span>${fmt(n[x.key])} ${x.unit}</div>`)}
-        ${more && html`<p class="sub">Anything not listed wasn't reported for this food.</p>`}
       </div>
       <button class="btn-solid" disabled=${!q} onClick=${save}>${entry ? 'Save' : 'Add'}</button>
       <div class="row">
         <button class="grow" onClick=${() => navigate(editTo)}>Fix the numbers</button>
         ${entry && html`<button class="grow danger" onClick=${() => { state.deleteEntry(entry.id); goBack('/'); }}>Delete entry</button>`}
       </div>
+      <${NutrientTable} n=${n} hideEmpty />
     </div>`;
 }

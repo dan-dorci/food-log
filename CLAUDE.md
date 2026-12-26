@@ -21,7 +21,7 @@ Safari → Add to Home Screen; hosted on GitHub Pages. Same architecture as lift
 - `js/lookup.js` — Open Food Facts, then USDA branded. `js/scanner.js` — camera + ZXing WebAssembly.
 - `js/aiexport.js` — the self-describing AI export: JSON file to share, Markdown + CSV text to paste. `js/backup.js` — share sheet, backup, restore.
 - `js/state.js` / `js/db.js` — one JSON document; IndexedDB plus a localStorage copy while small; higher `rev` wins.
-- `js/views/` — screens; `js/app.js` — router.
+- `js/views/` — screens (`NutrientTable.js` is shared; its layout and aim/limit rules are in `nutrients.js`); `js/app.js` — router.
 - `tools/build-common-foods.py`, `tools/everyday.txt` (friendly names shown first), `tools/make-icons.cjs`.
 
 ## Data
