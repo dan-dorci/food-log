@@ -19,6 +19,7 @@ Safari → Add to Home Screen; hosted on GitHub Pages. Same architecture as lift
   column order of `data/common-foods.json`: rebuild that file after any change.
 - `js/foods.js` — pure logic: amounts, totals, search ranking, barcode normalising, "numbers look wrong" check.
 - `js/lookup.js` — Open Food Facts, then USDA branded. `js/scanner.js` — camera + ZXing WebAssembly.
+  The camera stream is paused and reused between scans because iOS asks for permission on every new one.
 - `js/aiexport.js` — the self-describing AI export: JSON file to share, Markdown + CSV text to paste. `js/backup.js` — share sheet, backup, restore.
 - `js/state.js` / `js/db.js` — one JSON document; IndexedDB plus a localStorage copy while small; higher `rev` wins.
 - `js/views/` — screens (`NutrientTable.js` is shared; its layout and aim/limit rules are in `nutrients.js`); `js/app.js` — router.
