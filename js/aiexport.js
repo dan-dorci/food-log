@@ -18,8 +18,8 @@ const records = (cols, rows) => (rows.length ? `[\n    ${rows.map((r) => JSON.st
 const col = (x) => (x.key === 'kcal' ? 'calories_kcal' : `${x.key}_${x.unit}`);
 const COLS = NUTRIENTS.map(col);
 const SOURCES = { usda: 'USDA', 'usda-branded': 'USDA branded', off: 'Open Food Facts', mine: 'entered from label' };
-const DAILY = ['date', 'day_complete', 'entries', ...COLS, 'not_reported_by_all_foods'];
-const LOG = ['date', 'time', 'food_id', 'food', 'portion', 'amount', 'amount_unit', 'calories_kcal', 'protein_g', 'carbs_g', 'fat_g'];
+const DAILY = ['date', 'day_complete', 'entries', 'eyeballed_calories_kcal', ...COLS, 'not_reported_by_all_foods'];
+const LOG = ['date', 'time', 'food_id', 'food', 'eyeballed', 'portion', 'amount', 'amount_unit', 'calories_kcal', 'protein_g', 'carbs_g', 'fat_g'];
 const FOODS = ['food_id', 'food', 'brand', 'source', 'per_amount', 'per_unit', ...COLS];
 
 // from: first date to include ("YYYY-MM-DD") or null for everything.
@@ -33,11 +33,12 @@ export function buildAIExport(doc, { from = null, today }) {
   const daily = dates.map((date) => {
     const items = entries.filter((e) => e.date === date).map((e) => ({ food: doc.foods[e.foodId], amount: e.amount }));
     const { sum, missing } = totals(items);
-    return [date, !!doc.completed?.[date], items.length, ...NUTRIENTS.map((x) => round(sum[x.key])), NUTRIENTS.filter((x) => missing[x.key]).map(col)];
+    const guessed = entries.reduce((s, e) => s + (e.date === date && e.eyeballed ? nutrientsFor(doc.foods[e.foodId], e.amount).kcal || 0 : 0), 0);
+    return [date, !!doc.completed?.[date], items.length, round(guessed), ...NUTRIENTS.map((x) => round(sum[x.key])), NUTRIENTS.filter((x) => missing[x.key]).map(col)];
   });
   const log = entries.map((e) => {
     const f = doc.foods[e.foodId], n = nutrientsFor(f, e.amount);
-    return [e.date, e.time || null, short.get(e.foodId), f.name, `${round(e.qty)} x ${e.portion}`, round(e.amount), f.per.unit, round(n.kcal), round(n.protein), round(n.carbs), round(n.fat)];
+    return [e.date, e.time || null, short.get(e.foodId), f.name, !!e.eyeballed, `${round(e.qty)} x ${e.portion}`, round(e.amount), f.per.unit, round(n.kcal), round(n.protein), round(n.carbs), round(n.fat)];
   });
   const foods = ids.map((id) => {
     const f = doc.foods[id];
@@ -53,6 +54,7 @@ export function buildAIExport(doc, { from = null, today }) {
     'A date with no row was not logged. It does not mean I ate nothing. Leave those days out of averages.',
     'day_complete true means I explicitly marked that day as fully logged. false means I did not: it may be missing food, or I may have forgotten to mark it. Prefer complete days for averages and trends, and say so if you use the others.',
     `A ${blank} nutrient means the source did not report it, not zero. In daily_totals, not_reported_by_all_foods names nutrients that at least one food that day did not report, so the real total for those may be higher. Packaged foods often report only what is on the label.`,
+    'eyeballed true means I guessed the food or the amount, for example at a restaurant, with no barcode or food scale. Treat those numbers as rough. false means I did not mark it as a guess. In daily_totals, eyeballed_calories_kcal is how many of that day\'s calories came from eyeballed entries: the higher it is, the less exact the whole day is.',
     'To get any nutrient for one log entry: join food_log to foods on food_id, then nutrient x amount / per_amount.',
   ];
 

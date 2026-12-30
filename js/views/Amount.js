@@ -1,4 +1,4 @@
-import { html, useState, useEffect, navigate, replaceNav, goBack, enc, dateKey, timeKey, dateLabel, TopBar } from '../ui.js';
+import { html, useState, useEffect, navigate, replaceNav, goBack, enc, dateKey, timeKey, dateLabel, Eye, TopBar } from '../ui.js';
 import * as state from '../state.js';
 import { nutrientsFor, portionsFor, parseQty, looksWrong } from '../foods.js';
 import { fmt } from '../nutrients.js';
@@ -17,6 +17,7 @@ export function Amount({ foodId, entryId, date }) {
   const known = last && portions.some(([l]) => l === last.portion);
   const [portion, setPortion] = useState(known ? last.portion : portions[0]?.[0]);
   const [qty, setQty] = useState(known ? String(last.qty) : ['g', 'ml'].includes(portions[0]?.[0]) ? '100' : '1');
+  const [eyeballed, setEyeballed] = useState(!!entry?.eyeballed);
   // Today's new entries follow the clock until a time is picked; past days start blank.
   const [time, setTime] = useState(entry ? entry.time || '' : null);
   const now = !entry && date === dateKey() ? timeKey() : '';
@@ -28,7 +29,7 @@ export function Amount({ foodId, entryId, date }) {
   const amount = q ? q * size : 0;
   const n = nutrientsFor(food, amount);
   const save = () => {
-    const fields = { qty: q, portion: label, amount, time: time ?? now };
+    const fields = { qty: q, portion: label, amount, time: time ?? now, eyeballed };
     if (entry) { state.updateEntry(entry.id, fields); goBack('/'); return; }
     state.addEntry({ date, foodId: food.id, ...fields });
     navigate(date === dateKey() ? '/' : `/today/${date}`);
@@ -50,6 +51,8 @@ export function Amount({ foodId, entryId, date }) {
         <label class="field">Of what<select value=${label} onChange=${(e) => pick(e.target.value)}>
           ${portions.map(([l, s]) => html`<option value=${l} selected=${l === label}>${l}${food.per.unit === 'serving' || s === 1 || /\d\s*(g|ml)\b/i.test(l) ? '' : ` (${fmt(s)} ${food.per.unit})`}</option>`)}</select></label>
         <label class="field">Time eaten${entry || now ? '' : ' (optional)'}<input type="time" value=${time ?? now} onInput=${(e) => setTime(e.target.value.slice(0, 5))} /></label>
+        <button class=${`eyeball ${eyeballed ? 'on' : ''}`} role="switch" aria-checked=${String(eyeballed)} onClick=${() => setEyeballed(!eyeballed)}>
+          <${Eye} /><span class="grow">Eyeballed<small>${eyeballed ? 'Marked as a guess, not measured' : 'Tap if this is a guess, not measured'}</small></span><span class="knob"></span></button>
       </div>
       <div class="card">
         <div class="bigkcal"><b>${fmt(Math.round(n.kcal || 0))}</b> <span>calories</span></div>

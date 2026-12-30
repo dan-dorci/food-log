@@ -97,7 +97,7 @@ await t('AI export is complete and parseable', () => {
   const doc = { completed: { '2026-01-01': 'x' }, settings: { goals: { kcal: 2000, protein: 150 } }, foods: { [banana.id]: banana, [odd.id]: odd }, entries: [
     { id: 'c', date: '2026-01-03', time: '08:00', foodId: odd.id, qty: 1, portion: 'serving, big', amount: 40 },
     { id: 'a', date: '2026-01-01', time: '', foodId: odd.id, qty: 2, portion: 'serving', amount: 80 },
-    { id: 'b', date: '2026-01-01', time: '09:05', foodId: banana.id, qty: 1, portion: 'large', amount: 136 }] };
+    { id: 'b', date: '2026-01-01', time: '09:05', foodId: banana.id, qty: 1, portion: 'large', amount: 136, eyeballed: true }] };
   const { text, json, days, entries } = buildAIExport(doc, { today: '2026-01-03' });
   assert.equal(days, 2); assert.equal(entries, 3);
   const tables = [...text.matchAll(/```csv\n([\s\S]*?)\n```/g)].map((m) => m[1].split('\n').map((l) => [...`${l},`.matchAll(/("(?:[^"]|"")*"|[^,]*),/g)].map((x) => x[1])));
@@ -116,6 +116,8 @@ await t('AI export is complete and parseable', () => {
   assert.deepEqual(j.daily_totals.map((d) => d.day_complete), [true, false]); assert.equal(at(daily, 1, 'day_complete'), 'true'); assert.match(j.about, /1 marked complete/);
   assert.ok(j.food_log.some((e) => e.time === null)); assert.equal(j.foods[1].food, 'Oats, "old" style');
   assert.deepEqual(j.food_log.map((e) => e.time), ['09:05', null, '08:00']);
+  assert.deepEqual(j.food_log.map((e) => e.eyeballed), [true, false, false]);
+  near(j.daily_totals[0].eyeballed_calories_kcal, 121); assert.equal(j.daily_totals[1].eyeballed_calories_kcal, 0);
   // the documented join reproduces the daily total
   const food = Object.fromEntries(j.foods.map((f) => [f.food_id, f]));
   near(j.food_log.filter((e) => e.date === '2026-01-01').reduce((s, e) => s + (food[e.food_id].potassium_mg * e.amount) / food[e.food_id].per_amount, 0), j.daily_totals[0].potassium_mg, 0.5);
