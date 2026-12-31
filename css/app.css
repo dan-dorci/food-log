@@ -72,8 +72,6 @@ input, select { font: inherit; font-size: 16px; color: var(--text); background: 
 .banner.bad { background: #5a1f1f; }
 .banner + .topbar { padding-top: 8px; }
 input:disabled { opacity: 1; background: none; border-color: transparent; }
-.donebar { color: var(--accent); font-weight: 600; padding: 0 4px 0 14px; margin: 10px 0; border: 1px solid var(--accent); border-radius: 10px; }
-.donebar button { font-weight: 400; }
 .tick { color: var(--accent); font-size: 14px; font-weight: 400; }
 .ntable { margin-top: 10px; }
 .ntable .card { padding: 6px 14px; }
@@ -102,3 +100,8 @@ input[type=time] { -webkit-appearance: none; appearance: none; text-align: cente
 .knob { flex: none; width: 48px; height: 28px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); position: relative; }
 .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--dim); transition: transform .15s; }
 .eyeball.on .knob { background: var(--carbs); } .eyeball.on .knob::after { transform: translateX(20px); background: #fff; }
+.done { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; cursor: pointer; }
+.done input { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--dim); border-radius: 7px; background: none; }
+.done input:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308210f' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l5 5 9-11'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.done:has(input:checked) { color: var(--accent); font-weight: 600; }
+.done:has(input:disabled) { opacity: .4; }

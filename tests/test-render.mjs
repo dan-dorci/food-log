@@ -27,6 +27,7 @@ await import('../js/app.js');
 const S = await import('../js/state.js');
 await sleep(200);
 ok(text().includes('Nothing logged yet today'), 'empty start');
+ok($$('.done input')[0].disabled, 'an empty day cannot be marked done');
 
 await tap('Type a food'); await sleep(200);
 await type($$('.search')[0], 'banana');
@@ -83,8 +84,9 @@ await tap('Spread', '.item'); await tap('Delete entry'); await sleep(100);
 ok(!text().includes('Spread') && text().includes('442'), 'entry deleted');
 
 const day = (await import('../js/ui.js')).dateKey();
-await tap('Mark day complete'); ok(text().includes('Day complete') && S.isComplete(day), 'day marked');
-await tap('Undo'); ok(!S.isComplete(day), 'unmarked'); await tap('Mark day complete');
+const box = () => $$('.done input')[0];
+box().click(); await sleep(); ok(box().checked && S.isComplete(day), 'day marked');
+box().click(); await sleep(); ok(!box().checked && !S.isComplete(day), 'unmarked'); box().click(); await sleep();
 await tap('Settings'); ok(text().includes('1 day, 2 entries'), 'export summary');
 await type(field('Protein'), '150', 'change'); ok(S.getDoc().settings.goals.protein === 150, 'goal saved');
 await type(field('Carbs'), '200', 'change'); await type(field('Fat'), '60', 'change');

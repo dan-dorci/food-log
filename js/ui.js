@@ -47,10 +47,10 @@ export const Eye = ({ label }) => html`
   <svg class="eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
     role=${label ? 'img' : null} aria-label=${label} aria-hidden=${label ? null : 'true'}><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>`;
 
-export function TopBar({ title, back, right }) {
+export function TopBar({ title, back, left, right }) {
   return html`
     <div class="topbar">
-      <div class="side">${back != null && html`<button onClick=${() => goBack(back)}>‹ Back</button>`}</div>
+      <div class="side">${back != null && html`<button onClick=${() => goBack(back)}>‹ Back</button>`}${left}</div>
       <h1>${title}</h1>
       <div class="side right">${right}</div>
     </div>`;

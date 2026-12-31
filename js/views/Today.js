@@ -23,6 +23,8 @@ export function Today({ date }) {
   const go = (d) => navigate(d === today ? '/' : `/today/${d}`);
   return html`
     <${TopBar} title="Food Log"
+      left=${html`<label class="done"><input type="checkbox" aria-label="Day complete" disabled=${!entries.length}
+        checked=${isComplete(date)} onChange=${(e) => setComplete(date, e.target.checked)} />Done</label>`}
       right=${html`<button aria-label="Settings" onClick=${() => navigate('/settings')}>Settings</button>`} />
     <div class="screen with-dock">
       <div class="datenav">
@@ -49,9 +51,6 @@ export function Today({ date }) {
             <div class="kcal">${fmt(Math.round(n.kcal || 0))}</div>
           </button>`;
       })}
-      ${entries.length > 0 && (isComplete(date)
-        ? html`<div class="row donebar"><span class="grow">✓ Day complete</span><button onClick=${() => setComplete(date, false)}>Undo</button></div>`
-        : html`<button class="btn-quiet wide" onClick=${() => setComplete(date, true)}>Mark day complete</button>`)}
     </div>
     <div class="dock">
       <button class="btn-solid" onClick=${() => navigate(`/scan/${date}`)}>Scan barcode</button>
